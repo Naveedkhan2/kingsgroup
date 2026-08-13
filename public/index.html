@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kings Builders - Real Estate & Mobile Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-red: #C62828;
+      --dark-red: #8E0000;
+      --accent-gold: #D4AF37;
+      --light-gold: #F4E07B;
+      --bg-canvas: #F4F5F8;
+      --card-white: #FFFFFF;
+      --text-dark: #1E1E24;
+      --text-muted: #6C757D;
+      --border-color: #E9ECEF;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #0F0F12;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: var(--text-dark);
+      padding: 20px;
+    }
+
+    /* Mobile Device Frame Mockup */
+    .phone-container {
+      width: 410px;
+      height: 840px;
+      background: #FFFFFF;
+      border-radius: 48px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.7), 0 0 0 12px #222228;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* iOS Status Bar */
+    .status-bar {
+      height: 44px;
+      padding: 12px 24px 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 100;
+      background: transparent;
+    }
+    .status-bar.dark-text { color: #1E1E24; }
+    .status-bar.light-text { color: #FFFFFF; }
+
+    .app-screen {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      position: relative;
+      overflow-y: auto;
+      background: var(--bg-canvas);
+      transition: opacity 0.4s ease;
+    }
+
+    .app-screen.active {
+      display: flex;
+    }
+
+    /* 1. LUXURY ANIMATED SPLASH SCREEN */
+    #splash-screen {
+      background: radial-gradient(circle at center, #B71C1C 0%, #680000 70%, #380000 100%);
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gold-aura {
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, rgba(212,175,55,0.35) 0%, rgba(212,175,55,0) 70%);
+      border-radius: 50%;
+      animation: auraPulse 3s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes auraPulse {
+      0%, 100% { transform: scale(0.85); opacity: 0.5; }
+      50% { transform: scale(1.15); opacity: 0.9; }
+    }
+
+    .logo-anim-container {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .logo-badge {
+      width: 150px;
+      height: 150px;
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+      border-radius: 50%;
+      border: 3px solid var(--accent-gold);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 20px rgba(212,175,55,0.3);
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+      animation: logoPopIn 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .logo-badge img {
+      width: 105px;
+      height: 105px;
+      object-fit: contain;
+      animation: logoFloat 3s ease-in-out infinite alternate;
+    }
+
+    .logo-badge::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        45deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.4) 50%,
+        transparent 70%
+      );
+      transform: rotate(30deg);
+      animation: shimmerSweep 3.5s infinite;
+    }
+
+    @keyframes logoPopIn {
+      0% { transform: scale(0.2) rotate(-15deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    @keyframes logoFloat {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-8px); }
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-150%) rotate(30deg); }
+      30%, 100% { transform: translateX(150%) rotate(30deg); }
+    }
+
+    .brand-title {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: #FFFFFF;
+      text-transform: uppercase;
+      opacity: 0;
+      animation: textFadeUp 0.8s 0.6s ease forwards;
+    }
+
+    .gold-divider {
+      width: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+      margin: 10px auto 14px auto;
+      border-radius: 2px;
+      animation: expandLine 0.8s 1s ease forwards;
+    }
+
+    .brand-subtitle {
+      font-size: 13px;
+      color: var(--light-gold);
+      font-weight: 700;
+      letter-spacing: 3px;
+      opacity: 0;
+      animation: textFadeUp 0.8s 1.2s ease forwards;
+    }
+
+    .brand-tagline {
+      margin-top: 18px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.7);
+      font-style: italic;
+      letter-spacing: 1px;
+      opacity: 0;
+      animation: textFadeUp 0.8s 1.5s ease forwards;
+    }
+
+    @keyframes textFadeUp {
+      0% { transform: translateY(20px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes expandLine {
+      0% { width: 0; }
+      100% { width: 80px; }
+    }
+
+    /* 2. DIRECT SIGN IN SCREEN */
+    #auth-screen {
+      padding: 24px;
+      background: #FFFFFF;
+      justify-content: space-between;
+    }
+
+    .auth-header-card {
+      text-align: center;
+      margin: 20px 0 30px 0;
+    }
+
+    .auth-logo-card {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 16px auto;
+      background: #FFFFFF;
+      border-radius: 28px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 12px 30px rgba(198, 40, 40, 0.12);
+      border: 1px solid var(--border-color);
+    }
+    .auth-logo-card img { width: 90px; height: 90px; object-fit: contain; }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-box {
+      width: 100%;
+      height: 54px;
+      background: var(--bg-canvas);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 0 16px 0 44px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-dark);
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 16px;
+      color: var(--primary-red);
+      font-size: 18px;
+    }
+
+    .input-box:focus {
+      border-color: var(--primary-red);
+      background: white;
+    }
+
+    .forgot-link {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary-red);
+      text-decoration: none;
+      float: right;
+      margin-top: 6px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 56px;
+      background: var(--primary-red);
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(198, 40, 40, 0.25);
+      transition: all 0.2s;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .fingerprint-icon-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2px solid var(--accent-gold);
+      box-shadow: 0 8px 20px rgba(212,175,55,0.25);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--primary-red);
+      font-size: 32px;
+      cursor: pointer;
+      margin: 20px auto 0 auto;
+      transition: all 0.2s ease-in-out;
+    }
+    .fingerprint-icon-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 12px 25px rgba(198,40,40,0.3);
+    }
+    .fingerprint-icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 3. OTP MODAL / SCREEN */
+    .otp-inputs {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 24px 0;
+    }
+
+    .otp-box {
+      width: 48px;
+      height: 60px;
+      background: white;
+      border: 2px solid var(--border-color);
+      border-radius: 14px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary-red);
+      outline: none;
+    }
+
+    .otp-box:focus {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 3px rgba(212,175,55,0.2);
+    }
+
+    /* 4. CLEANED DASHBOARD (No Hostinger line, No CRM ID, No Security Center) */
+    .dash-header {
+      background: linear-gradient(135deg, var(--primary-red), var(--dark-red));
+      padding: 24px;
+      color: white;
+      border-radius: 0 0 28px 28px;
+    }
+
+    .user-badge {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .avatar {
+      width: 56px;
+      height: 56px;
+      background: var(--accent-gold);
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--dark-red);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    /* OWNED PROPERTY SLASH CARD */
+    .owned-card {
+      background: white;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.06);
+      border: 1.5px solid var(--border-color);
+      margin-top: 16px;
+      cursor: pointer;
+      transition: all 0.25s ease-in-out;
+    }
+
+    .owned-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px rgba(198,40,40,0.12);
+      border-color: var(--accent-gold);
+    }
+
+    .card-banner {
+      position: relative;
+      height: 200px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .card-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .owned-card:hover .card-banner img {
+      transform: scale(1.05);
+    }
+
+    .badge-owned {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(198,40,40,0.92);
+      color: white;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 8px;
+      letter-spacing: 0.5px;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    .card-body {
+      padding: 18px;
+    }
+
+    .property-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+
+    .property-location {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .property-specs {
+      display: flex;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-color);
+    }
+
+    .spec-item {
+      flex: 1;
+      background: var(--bg-canvas);
+      padding: 10px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .spec-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary-red);
+    }
+
+    .spec-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* 5. PROPERTY DETAIL MODAL */
+    .modal-overlay {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.65);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      align-items: flex-end;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      width: 100%;
+      border-radius: 30px 30px 0 0;
+      padding: 24px;
+      max-height: 85%;
+      overflow-y: auto;
+      animation: slideUpModal 0.35s ease forwards;
+    }
+
+    @keyframes slideUpModal {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-drag-handle {
+      width: 44px;
+      height: 5px;
+      background: var(--border-color);
+      border-radius: 3px;
+      margin: 0 auto 16px auto;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 13.5px;
+    }
+
+    .detail-label {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .detail-value {
+      color: var(--text-dark);
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="phone-container">
+    <!-- Status Bar -->
+    <div class="status-bar light-text" id="status-bar">
+      <span>09:41</span>
+      <span><i class="fa-solid fa-signal"></i> <i class="fa-solid fa-wifi"></i> <i class="fa-solid fa-battery-full"></i></span>
+    </div>
+
+    <!-- 1. LUXURY ANIMATED SPLASH SCREEN -->
+    <div class="app-screen active" id="splash-screen">
+      <div class="gold-aura"></div>
+      <div class="logo-anim-container">
+        <div class="logo-badge">
+          <img src="/logo.png" alt="King's Group Emblem">
+        </div>
+        <h1 class="brand-title">KING'S GROUP</h1>
+        <div class="gold-divider"></div>
+        <p class="brand-subtitle">KINGS BUILDERS & DEVELOPERS</p>
+        <p class="brand-tagline">"Building Dreams into Reality"</p>
+      </div>
+    </div>
+
+    <!-- 2. DIRECT SIGN IN SCREEN -->
+    <div class="app-screen" id="auth-screen">
+      <div style="padding: 24px; display: flex; flex-direction: column; height: 100%; justify-content: space-between;">
+        
+        <div>
+          <div class="auth-header-card">
+            <div class="auth-logo-card">
+              <img src="/logo.png" alt="King's Group Emblem">
+            </div>
+            <h2 style="font-size: 26px; font-weight: 800; color: var(--text-dark);">Welcome Back</h2>
+            <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Sign in with your CNIC and Password</p>
+          </div>
+
+          <div id="error-alert" style="display:none; background:#FFEBEE; border:1px solid #FFCDD2; color:#C62828; padding:12px; border-radius:12px; font-size:13px; margin-bottom: 16px;"></div>
+
+          <div class="form-group">
+            <label class="form-label">Pakistani CNIC Number</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-id-card input-icon"></i>
+              <input type="text" id="input-cnic" class="input-box" placeholder="42101-XXXXXXX-X" maxlength="15" oninput="formatCnic(this)">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Account Password</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-lock input-icon"></i>
+              <input type="password" id="input-password" class="input-box" placeholder="Enter your password">
+            </div>
+            <a class="forgot-link" onclick="handleForgotPasswordOtp()">Forgot Password? Receive OTP</a>
+            <div style="clear: both;"></div>
+          </div>
+
+          <button class="btn-primary" style="margin-top: 20px;" onclick="handlePasswordLogin()">
+            <span>Sign In to Portal</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 24px;">
+          <button class="fingerprint-icon-btn" onclick="handleBiometricLogin()" title="Quick Biometric Unlock">
+            <i class="fa-solid fa-fingerprint"></i>
+          </button>
+          <p style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin-top: 8px;">Tap Fingerprint for Biometric Unlock</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 3. OTP RECOVERY SCREEN -->
+    <div class="app-screen" id="otp-screen">
+      <div style="padding: 24px; text-align: center;">
+        <button onclick="showScreen('auth-screen')" style="background:none; border:none; font-size: 20px; cursor:pointer; float: left;"><i class="fa-solid fa-arrow-left"></i></button>
+        <div style="clear: both;"></div>
+        <div style="width: 70px; height: 70px; background: rgba(198,40,40,0.1); border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 16px auto; color: var(--primary-red); font-size: 32px;">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h2 style="font-size: 24px; font-weight: 800;">Password Reset OTP</h2>
+        <p style="font-size: 13px; color: var(--text-muted); margin-top: 6px;" id="otp-sub-text">Enter 6-digit code sent to your registered mobile number</p>
+
+        <div id="otp-alert" style="display:none; background:#FFEBEE; color:#C62828; padding:10px; border-radius:10px; font-size:12px; margin-top:14px;"></div>
+
+        <div class="otp-inputs">
+          <input type="text" class="otp-box" maxlength="1" onkeyup="moveOtp(this, 1)">
+          <input type="text" class="otp-box" maxlength="1" onkeyup="moveOtp(this, 2)">
+          <input type="text" class="otp-box" maxlength="1" onkeyup="moveOtp(this, 3)">
+          <input type="text" class="otp-box" maxlength="1" onkeyup="moveOtp(this, 4)">
+          <input type="text" class="otp-box" maxlength="1" onkeyup="moveOtp(this, 5)">
+          <input type="text" class="otp-box" maxlength="1" onkeyup="moveOtp(this, 6)">
+        </div>
+
+        <div class="form-group" style="text-align: left; margin-top: 14px;">
+          <label class="form-label">Set New Password</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-key input-icon"></i>
+            <input type="password" id="input-new-password" class="input-box" placeholder="Enter new password (e.g. Kings12345)" value="Kings12345">
+          </div>
+        </div>
+
+        <p style="font-size: 13px; color: var(--text-muted); margin-top: 12px;">
+          Didn't receive code? <span id="timer-text" style="font-weight: 700; color: var(--primary-red);">Resend in 60s</span>
+        </p>
+
+        <button class="btn-primary" style="margin-top: 24px;" onclick="handleResetPasswordOtp()">
+          <span>Verify OTP & Reset Password</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 4. CLEANED DASHBOARD (Showing Person's Owned Property Card) -->
+    <div class="app-screen" id="dashboard-screen">
+      <div class="dash-header">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <img src="/logo.png" style="width: 36px; height: 36px;">
+            <span style="font-weight: 800; font-size: 18px; letter-spacing: 1px;">KINGS BUILDERS</span>
+          </div>
+          <button onclick="showScreen('auth-screen')" style="background: none; border: none; color: white; font-size: 18px; cursor: pointer;">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+
+        <!-- Clean User Header (No CRM ID, No Hostinger Line) -->
+        <div class="user-badge">
+          <div class="avatar" id="user-avatar">K</div>
+          <div>
+            <h3 id="user-name" style="font-size: 19px; font-weight: 800;">King's Customer</h3>
+            <p id="user-cnic" style="font-size: 12.5px; color: var(--light-gold); font-weight: 600;">CNIC: 42101-1234567-1</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding: 20px;">
+        <h3 style="font-size: 17px; font-weight: 800; color: var(--text-dark);">My Owned Property</h3>
+        
+        <!-- PERSON'S OWNED PROPERTY CARD -->
+        <div class="owned-card" onclick="openPropertyDetailsModal()">
+          <div class="card-banner">
+            <img src="/kings_excellency.jpg" alt="King's Excellency Luxury Apartments">
+            <div class="badge-owned"><i class="fa-solid fa-circle-check" style="margin-right: 4px;"></i> Owned Property</div>
+          </div>
+          <div class="card-body">
+            <h4 class="property-title">King's Excellency</h4>
+            <p class="property-location"><i class="fa-solid fa-location-dot" style="color: var(--primary-red);"></i> Gulistan-e-Johar, Block 14, Karachi</p>
+            
+            <div class="property-specs">
+              <div class="spec-item">
+                <div class="spec-val">5 Room</div>
+                <div class="spec-lbl">Layout</div>
+              </div>
+              <div class="spec-item">
+                <div class="spec-val">1,450 Sq. Ft.</div>
+                <div class="spec-lbl">Covered Area</div>
+              </div>
+              <div class="spec-item">
+                <div class="spec-val" style="color: #2E7D32;">Allotted</div>
+                <div class="spec-lbl">Unit Status</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 5. PROPERTY DETAIL MODAL -->
+    <div class="modal-overlay" id="property-modal" onclick="closePropertyDetailsModal(event)">
+      <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-drag-handle"></div>
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <div>
+            <h3 style="font-size: 20px; font-weight: 800; color: var(--text-dark);">King's Excellency</h3>
+            <p style="font-size: 12px; color: var(--text-muted);">Owned Apartment Details</p>
+          </div>
+          <button onclick="closePropertyDetailsModal()" style="background: var(--bg-canvas); border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 16px;"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <img src="/kings_excellency.jpg" style="width: 100%; height: 180px; object-fit: cover; border-radius: 16px; margin-bottom: 16px;">
+
+        <div class="detail-row">
+          <span class="detail-label">Apartment Type</span>
+          <span class="detail-value" style="color: var(--primary-red);">5 Room Luxury Apartment</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Total Covered Area</span>
+          <span class="detail-value">1,450 Sq. Ft.</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Unit Number</span>
+          <span class="detail-value">Flat # B-402 (4th Floor)</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Owner Name</span>
+          <span class="detail-value" id="modal-owner-name">King's Customer</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Registered CNIC</span>
+          <span class="detail-value" id="modal-owner-cnic">42101-1234567-1</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Allotment Status</span>
+          <span class="detail-value" style="color: #2E7D32;"><i class="fa-solid fa-circle-check"></i> Keys Delivered & Occupied</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Payment Status</span>
+          <span class="detail-value" style="color: #2E7D32;">100% Paid (No Dues)</span>
+        </div>
+
+        <button class="btn-primary" style="margin-top: 24px;" onclick="closePropertyDetailsModal()">
+          <span>Close Details</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let currentCnic = '';
+    let resendTimer = 60;
+    let timerInterval = null;
+    let splashTimeout = null;
+
+    playSplashAnimation();
+
+    function playSplashAnimation() {
+      showScreen('splash-screen');
+      clearTimeout(splashTimeout);
+      splashTimeout = setTimeout(() => {
+        showScreen('auth-screen');
+      }, 3400);
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.app-screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      target.classList.add('active');
+
+      const statusBar = document.getElementById('status-bar');
+      if (screenId === 'splash-screen') {
+        statusBar.className = 'status-bar light-text';
+      } else {
+        statusBar.className = 'status-bar dark-text';
+      }
+    }
+
+    function formatCnic(input) {
+      let clean = input.value.replace(/\D/g, '');
+      if (clean.length > 13) clean = clean.substring(0, 13);
+
+      let formatted = '';
+      if (clean.length > 0) formatted += clean.substring(0, Math.min(clean.length, 5));
+      if (clean.length > 5) formatted += '-' + clean.substring(5, Math.min(clean.length, 12));
+      if (clean.length > 12) formatted += '-' + clean.substring(12, 13);
+
+      input.value = formatted;
+    }
+
+    // Password Login
+    async function handlePasswordLogin() {
+      const cnic = document.getElementById('input-cnic').value;
+      const password = document.getElementById('input-password').value;
+      const alertBox = document.getElementById('error-alert');
+
+      if (!cnic || cnic.replace(/\D/g, '').length !== 13) {
+        alertBox.style.display = 'block';
+        alertBox.innerText = 'Please enter a valid 13-digit Pakistani CNIC (42101-XXXXXXX-X)';
+        return;
+      }
+
+      if (!password) {
+        alertBox.style.display = 'block';
+        alertBox.innerText = 'Please enter your password. If forgot, click "Forgot Password".';
+        return;
+      }
+
+      alertBox.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/auth/login-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cnic, password })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          updateUserInfo(data.user);
+          showScreen('dashboard-screen');
+        } else {
+          alertBox.style.display = 'block';
+          alertBox.innerText = data.message;
+        }
+      } catch (e) {
+        alertBox.style.display = 'block';
+        alertBox.innerText = 'Hostinger DB Error. Please ensure backend server is active.';
+      }
+    }
+
+    function updateUserInfo(user) {
+      document.getElementById('user-name').innerText = user.full_name;
+      document.getElementById('user-cnic').innerText = `CNIC: ${user.cnic}`;
+      document.getElementById('user-avatar').innerText = (user.full_name || 'K')[0].toUpperCase();
+      document.getElementById('modal-owner-name').innerText = user.full_name;
+      document.getElementById('modal-owner-cnic').innerText = user.cnic;
+    }
+
+    // Forgot Password Trigger -> Send OTP
+    async function handleForgotPasswordOtp() {
+      const cnic = document.getElementById('input-cnic').value;
+      const alertBox = document.getElementById('error-alert');
+
+      if (!cnic || cnic.replace(/\D/g, '').length !== 13) {
+        alertBox.style.display = 'block';
+        alertBox.innerText = 'Please enter your complete 13-digit CNIC first so we can send an OTP to your phone.';
+        return;
+      }
+
+      alertBox.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/auth/send-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cnic })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          currentCnic = data.cnic;
+          document.getElementById('otp-sub-text').innerText = `OTP code sent to ${data.phone_number}`;
+          
+          if (data.otp_code) {
+            const boxes = document.querySelectorAll('.otp-box');
+            for(let i=0; i<6; i++) {
+              boxes[i].value = data.otp_code[i] || '';
+            }
+          }
+
+          startOtpTimer();
+          showScreen('otp-screen');
+        } else {
+          alertBox.style.display = 'block';
+          alertBox.innerText = data.message;
+        }
+      } catch (e) {
+        alertBox.style.display = 'block';
+        alertBox.innerText = 'Error sending OTP via Hostinger DB.';
+      }
+    }
+
+    function startOtpTimer() {
+      resendTimer = 60;
+      clearInterval(timerInterval);
+      const timerSpan = document.getElementById('timer-text');
+      timerInterval = setInterval(() => {
+        if (resendTimer > 0) {
+          resendTimer--;
+          timerSpan.innerText = `Resend in ${resendTimer}s`;
+        } else {
+          clearInterval(timerInterval);
+          timerSpan.innerText = `Resend OTP Now`;
+        }
+      }, 1000);
+    }
+
+    function moveOtp(box, index) {
+      if (box.value && index < 6) {
+        document.querySelectorAll('.otp-box')[index].focus();
+      }
+    }
+
+    // Verify OTP & Reset Password
+    async function handleResetPasswordOtp() {
+      const boxes = document.querySelectorAll('.otp-box');
+      let code = '';
+      boxes.forEach(b => code += b.value);
+      const newPassword = document.getElementById('input-new-password').value;
+
+      const alertBox = document.getElementById('otp-alert');
+
+      if (code.length < 6) {
+        alertBox.style.display = 'block';
+        alertBox.innerText = 'Please enter all 6 digits.';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/reset-password-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cnic: currentCnic, otp_code: code, new_password: newPassword })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          updateUserInfo(data.user);
+          showScreen('dashboard-screen');
+        } else {
+          alertBox.style.display = 'block';
+          alertBox.innerText = data.message;
+        }
+      } catch (e) {
+        alertBox.style.display = 'block';
+        alertBox.innerText = 'Verification failed against Hostinger DB.';
+      }
+    }
+
+    async function handleBiometricLogin() {
+      const cnic = document.getElementById('input-cnic').value;
+      const alertBox = document.getElementById('error-alert');
+
+      if (!cnic || cnic.replace(/\D/g, '').length !== 13) {
+        alertBox.style.display = 'block';
+        alertBox.innerText = 'Please enter complete CNIC to use biometric unlock.';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/biometric-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cnic })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          updateUserInfo(data.user);
+          showScreen('dashboard-screen');
+        } else {
+          alertBox.style.display = 'block';
+          alertBox.innerText = data.message;
+        }
+      } catch (e) {
+        alertBox.style.display = 'block';
+        alertBox.innerText = 'Biometric verification failed.';
+      }
+    }
+
+    function openPropertyDetailsModal() {
+      document.getElementById('property-modal').classList.add('active');
+    }
+
+    function closePropertyDetailsModal(event) {
+      document.getElementById('property-modal').classList.remove('active');
+    }
+  </script>
+</body>
+</html>
